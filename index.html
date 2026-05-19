@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macro Trader Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --surface2: #1a1a18;
+    --border: #2a2a26;
+    --gold: #c9a84c;
+    --gold-dim: #8a7035;
+    --gold-bright: #e8c96a;
+    --red: #c94c4c;
+    --green: #4c9e6e;
+    --blue: #4c7ec9;
+    --text: #d4d0c4;
+    --text-dim: #7a7870;
+    --text-bright: #f0ece0;
+    --accent: #c9a84c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* Top bar */
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+
+  .topbar-left { display: flex; gap: 24px; align-items: center; }
+  .ticker {
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .ticker span { color: var(--green); margin-left: 4px; }
+  .ticker.down span { color: var(--red); }
+
+  /* Hero */
+  .hero {
+    padding: 80px 40px 60px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: 'MACRO';
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 220px;
+    color: var(--border);
+    letter-spacing: -0.05em;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.4;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 96px);
+    line-height: 0.9;
+    color: var(--text-bright);
+    letter-spacing: 0.02em;
+    margin-bottom: 24px;
+  }
+
+  h1 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+
+  .meta-item {
+    border-left: 2px solid var(--gold);
+    padding-left: 12px;
+  }
+
+  .meta-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .meta-value {
+    font-size: 18px;
+    color: var(--text-bright);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.05em;
+  }
+
+  /* Progress bar */
+  .progress-section {
+    padding: 32px 40px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .progress-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright));
+    width: 0%;
+    transition: width 1s ease;
+  }
+
+  .progress-markers {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  /* Main layout */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* Phase system */
+  .phases {
+    padding: 60px 0;
+  }
+
+  .phase-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 32px;
+    cursor: pointer;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .phase-header:hover .phase-title { color: var(--gold-bright); }
+
+  .phase-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    color: var(--border);
+    line-height: 1;
+    letter-spacing: 0.05em;
+    transition: color 0.3s;
+    width: 80px;
+    text-align: right;
+  }
+
+  .phase-header.active .phase-number { color: var(--gold); }
+
+  .phase-title-block {}
+
+  .phase-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .phase-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--text-bright);
+    letter-spacing: 0.05em;
+    transition: color 0.3s;
+  }
+
+  .phase-duration {
+    text-align: right;
+  }
+
+  .phase-weeks {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--gold);
+  }
+
+  .phase-weeks-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .phase-toggle {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--text-dim);
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  .phase-header.active .phase-toggle {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .phase-content {
+    display: none;
+    padding-bottom: 40px;
+  }
+
+  .phase-content.open { display: block; }
+
+  /* Modules grid */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .module {
+    background: var(--surface);
+    padding: 24px;
+    transition: background 0.2s;
+  }
+
+  .module:hover { background: var(--surface2); }
+
+  .module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .module-tag {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid;
+  }
+
+  .tag-econ { color: var(--blue); border-color: var(--blue); }
+  .tag-energy { color: #c97a4c; border-color: #c97a4c; }
+  .tag-gold { color: var(--gold); border-color: var(--gold); }
+  .tag-fx { color: var(--green); border-color: var(--green); }
+  .tag-geo { color: #9e4cc9; border-color: #9e4cc9; }
+  .tag-risk { color: var(--red); border-color: var(--red); }
+  .tag-thesis { color: var(--text-bright); border-color: var(--border); }
+
+  .module-check {
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .module-check:hover { border-color: var(--gold); }
+  .module-check.checked { background: var(--gold); border-color: var(--gold); }
+  .module-check.checked::after { content: '✓'; color: var(--bg); font-size: 12px; font-weight: bold; }
+
+  .module-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 15px;
+    color: var(--text-bright);
+    margin-bottom: 10px;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .module-items {
+    list-style: none;
+    space-y: 4px;
+  }
+
+  .module-items li {
+    padding: 3px 0;
+    padding-left: 16px;
+    position: relative;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  .module-items li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--gold-dim);
+  }
+
+  .module-resource {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .module-resource strong {
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* Weekly schedule */
+  .schedule-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .day-col {
+    background: var(--surface);
+  }
+
+  .day-header {
+    padding: 10px 12px;
+    background: var(--surface2);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-col.weekend .day-header { color: var(--gold-dim); }
+
+  .day-tasks {
+    padding: 12px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .task-pill {
+    padding: 4px 8px;
+    font-size: 10px;
+    line-height: 1.4;
+    border-left: 2px solid;
+  }
+
+  .task-study { border-color: var(--blue); background: rgba(76,126,201,0.08); color: #7aaae8; }
+  .task-market { border-color: var(--green); background: rgba(76,158,110,0.08); color: #7ac49a; }
+  .task-trade { border-color: var(--gold); background: rgba(201,168,76,0.08); color: var(--gold); }
+  .task-review { border-color: var(--red); background: rgba(201,76,76,0.08); color: #e87a7a; }
+  .task-read { border-color: #9e4cc9; background: rgba(158,76,201,0.08); color: #c07ae8; }
+
+  /* Key metrics */
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 60px;
+  }
+
+  .metric {
+    background: var(--surface);
+    padding: 20px 24px;
+  }
+
+  .metric-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .metric-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+  }
+
+  /* Reading list */
+  .reading-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .book-item {
+    background: var(--surface);
+    padding: 20px 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: background 0.2s;
+  }
+
+  .book-item:hover { background: var(--surface2); }
+
+  .book-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--border);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 36px;
+    text-align: right;
+  }
+
+  .book-info {}
+
+  .book-title {
+    font-family: 'Libre Baskerville', serif;
+    font-style: italic;
+    color: var(--text-bright);
+    font-size: 13px;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .book-author {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .book-why {
+    font-size: 11px;
+    color: var(--gold-dim);
+  }
+
+  /* Section headers */
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 60px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--text-bright);
+    letter-spacing: 0.05em;
+    margin-bottom: 32px;
+  }
+
+  /* Thesis framework */
+  .thesis-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 60px;
+  }
+
+  .thesis-step {
+    background: var(--surface);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .thesis-step::before {
+    content: attr(data-n);
+    position: absolute;
+    right: 12px;
+    bottom: -12px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    color: var(--border);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .thesis-step-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+
+  .thesis-step-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* KPI / market indicators section */
+  .indicators {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 60px;
+  }
+
+  .indicator {
+    background: var(--surface);
+    padding: 16px 20px;
+  }
+
+  .indicator-name {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+
+  .indicator-desc {
+    font-size: 12px;
+    color: var(--text-bright);
+    margin-bottom: 6px;
+  }
+
+  .indicator-why {
+    font-size: 11px;
+    color: var(--gold-dim);
+    font-style: italic;
+    font-family: 'Libre Baskerville', serif;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 60px;
+  }
+
+  footer .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  /* Animate in */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero, .metrics-bar, .phases { animation: fadeUp 0.6s ease both; }
+  .phases { animation-delay: 0.2s; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  @media (max-width: 768px) {
+    .topbar, .hero, .container, footer { padding-left: 20px; padding-right: 20px; }
+    .hero::after { display: none; }
+    .week-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span>MACRO TRADER ROADMAP</span>
+    <span class="ticker">XAU/USD <span>▲ 2,341.50</span></span>
+    <span class="ticker">WTI <span>▲ 78.30</span></span>
+    <span class="ticker down">DXY <span style="color:var(--red)">▼ 103.20</span></span>
+  </div>
+  <span id="clock"></span>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="eyebrow">// Personal Learning System — v1.0</div>
+  <h1>FROM PROP TRADER<br>TO <em>MACRO</em></h1>
+  <div style="font-family:'Libre Baskerville',serif; font-style:italic; color:var(--text-dim); max-width:560px; font-size:14px; line-height:1.8;">
+    A structured curriculum for building genuine macro competency in energy, gold, and forex — grounded in geopolitical and sovereign risk analysis.
+  </div>
+  <div class="hero-meta">
+    <div class="meta-item"><div class="meta-label">Total Duration</div><div class="meta-value">52 Weeks</div></div>
+    <div class="meta-item"><div class="meta-label">Phases</div><div class="meta-value">4</div></div>
+    <div class="meta-item"><div class="meta-label">Primary Markets</div><div class="meta-value">Energy · Gold · FX</div></div>
+    <div class="meta-item"><div class="meta-label">Current Level</div><div class="meta-value">Prop Trader → Macro</div></div>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-section">
+  <div class="container">
+    <div class="progress-label">Overall Curriculum Progress — <span id="pct">0</span>% complete (<span id="done">0</span> of <span id="total">0</span> modules)</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-markers">
+      <span>Phase I — Foundations</span>
+      <span>Phase II — Markets</span>
+      <span>Phase III — Thesis</span>
+      <span>Phase IV — Live Macro</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Metrics -->
+  <div class="section-label" style="margin-top:48px;">Daily Targets</div>
+  <div class="metrics-bar">
+    <div class="metric"><div class="metric-val">2H</div><div class="metric-label">Study / Reading</div></div>
+    <div class="metric"><div class="metric-val">1H</div><div class="metric-label">Market Review</div></div>
+    <div class="metric"><div class="metric-val">30M</div><div class="metric-label">Macro Journal Entry</div></div>
+    <div class="metric"><div class="metric-val">1H</div><div class="metric-label">Active Trading</div></div>
+    <div class="metric"><div class="metric-val">5</div><div class="metric-label">Data Indicators Tracked</div></div>
+    <div class="metric"><div class="metric-val">1</div><div class="metric-label">Thesis Written / Week</div></div>
+  </div>
+
+  <!-- Phases -->
+  <div class="phases">
+
+    <!-- PHASE I -->
+    <div class="phase-header active" onclick="togglePhase(this)">
+      <div class="phase-number">01</div>
+      <div class="phase-title-block">
+        <div class="phase-label">Phase I — Weeks 1–12</div>
+        <div class="phase-title">Macro Foundations</div>
+      </div>
+      <div class="phase-duration">
+        <div class="phase-weeks">12</div>
+        <div class="phase-weeks-label">Weeks</div>
+      </div>
+      <div class="phase-toggle">−</div>
+    </div>
+    <div class="phase-content open">
+      <div class="modules-grid">
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-econ">Economics</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Business Cycles & Macro Regimes</div>
+          <ul class="module-items">
+            <li>Expansion / Peak / Contraction / Trough</li>
+            <li>ISM PMI, NFP, LEI — what they signal</li>
+            <li>How to determine current cycle phase</li>
+            <li>Historical regime mapping (1970s–present)</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> Dalio "How the Economic Machine Works" · Mankiw Macroeconomics Ch. 1–8</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-econ">Economics</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Central Bank Mechanics — Fed, ECB, BOJ, PBoC</div>
+          <ul class="module-items">
+            <li>Why each CB behaves differently</li>
+            <li>Rate decisions → yield curve → currency → commodities</li>
+            <li>Quantitative easing / tightening mechanics</li>
+            <li>Reading FOMC minutes and dot plots</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> Fed.gov · ECB publications · Lyn Alden "Understanding the Fed"</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-econ">Economics</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Yield Curves — The Backbone of Macro</div>
+          <ul class="module-items">
+            <li>2s10s spread — inversion, steepening, flattening</li>
+            <li>What curve shape signals about growth expectations</li>
+            <li>Real yields (TIPS) vs. nominal — gold relationship</li>
+            <li>Historical inversion → recession lead times</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> FRED database · Bianco Research</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-econ">Economics</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Inflation — Mechanics & Transmission</div>
+          <ul class="module-items">
+            <li>CPI vs. PCE vs. PPI — differences and what matters</li>
+            <li>Demand-pull vs. cost-push inflation</li>
+            <li>Energy's lagged feed into core CPI</li>
+            <li>Wage-price spirals — how they start and end</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> BLS data · Dalio "Big Debt Crises" PDF</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-econ">Economics</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Balance of Payments & Capital Flows</div>
+          <ul class="module-items">
+            <li>Current account vs. capital account</li>
+            <li>Why deficits matter for currency</li>
+            <li>Hot money flows and sudden stops</li>
+            <li>Petrodollar recycling mechanics</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> IMF Balance of Payments Manual · Luke Gromen's FFTT</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-geo">Geopolitics</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Geopolitical Risk Frameworks for Trading</div>
+          <ul class="module-items">
+            <li>Applying your geospatial intelligence background to markets</li>
+            <li>Political risk → asset price transmission</li>
+            <li>How to assign probability to geopolitical events</li>
+            <li>Prediction markets as price discovery tools</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> Eurasia Group · Stratfor · Ian Bremmer's work</div>
+        </div>
+
+      </div>
+
+      <!-- Weekly schedule for phase I -->
+      <div class="schedule-title">// Weekly Schedule — Phase I</div>
+      <div class="week-grid">
+        <div class="day-col"><div class="day-header">Mon</div><div class="day-tasks">
+          <div class="task-pill task-study">Read Mankiw Ch. (1 chapter)</div>
+          <div class="task-pill task-market">Review overnight macro moves</div>
+          <div class="task-pill task-trade">Index/energy futures session</div>
+        </div></div>
+        <div class="day-col"><div class="day-header">Tue</div><div class="day-tasks">
+          <div class="task-pill task-study">Dalio / CB reading</div>
+          <div class="task-pill task-market">Check FRED: yields, DXY, gold</div>
+          <div class="task-pill task-trade">Trade + journal entry</div>
+        </div></div>
+        <div class="day-col"><div class="day-header">Wed</div><div class="day-tasks">
+          <div class="task-pill task-read">Economic history reading</div>
+          <div class="task-pill task-market">EIA inventory report (energy)</div>
+          <div class="task-pill task-trade">Trade session</div>
+        </div></div>
+        <div class="day-col"><div class="day-header">Thu</div><div class="day-tasks">
+          <div class="task-pill task-study">Yield curve / inflation module</div>
+          <div class="task-pill task-market">Macro data calendar review</div>
+          <div class="task-pill task-trade">Trade + journal</div>
+        </div></div>
+        <div class="day-col"><div class="day-header">Fri</div><div class="day-tasks">
+          <div class="task-pill task-review">Weekly review — what moved & why</div>
+          <div class="task-pill task-trade">Trade close</div>
+          <div class="task-pill task-read">Druckenmiller interview / video</div>
+        </div></div>
+        <div class="day-col weekend"><div class="day-header">Sat</div><div class="day-tasks">
+          <div class="task-pill task-read">Book reading (2–3 hrs)</div>
+          <div class="task-pill task-study">Write macro thesis draft</div>
+        </div></div>
+        <div class="day-col weekend"><div class="day-header">Sun</div><div class="day-tasks">
+          <div class="task-pill task-review">Week ahead prep — data calendar</div>
+          <div class="task-pill task-study">COT report analysis</div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- PHASE II -->
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-number">02</div>
+      <div class="phase-title-block">
+        <div class="phase-label">Phase II — Weeks 13–26</div>
+        <div class="phase-title">Deep Market Structure</div>
+      </div>
+      <div class="phase-duration">
+        <div class="phase-weeks">14</div>
+        <div class="phase-weeks-label">Weeks</div>
+      </div>
+      <div class="phase-toggle">+</div>
+    </div>
+    <div class="phase-content">
+      <div class="modules-grid">
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-energy">Energy</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Oil Market Structure — WTI, Brent, Physical vs. Paper</div>
+          <ul class="module-items">
+            <li>WTI vs. Brent spread mechanics and why it matters</li>
+            <li>Contango vs. backwardation — what the curve signals</li>
+            <li>EIA weekly inventory report — how to trade it</li>
+            <li>Crack spreads and refining margins</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> EIA Short-Term Energy Outlook (monthly) · CME Group oil guides</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-energy">Energy</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">OPEC+ Mechanics & Geopolitics of Oil</div>
+          <ul class="module-items">
+            <li>Quota mechanics and compliance tracking</li>
+            <li>Saudi-Russia relationship dynamics</li>
+            <li>US shale as swing producer — breakeven analysis</li>
+            <li>Strait of Hormuz risk premium quantification</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> <em>The Prize</em> — Yergin · IEA Oil Market Report · <em>The New Map</em> — Yergin</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-energy">Energy</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Natural Gas — LNG & Global Market Structure</div>
+          <ul class="module-items">
+            <li>Henry Hub (US) vs. TTF (Europe) spread</li>
+            <li>LNG as a geopolitical tool post-2022</li>
+            <li>Seasonality patterns and storage levels</li>
+            <li>How weather drives gas — El Niño, heating degree days</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> EIA · Wood Mackenzie LNG reports</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-gold">Gold</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Gold's Three Drivers — Real Rates, Dollar, Fear</div>
+          <ul class="module-items">
+            <li>TIPS real yields as the primary driver — chart GLD vs. 10Y TIPS</li>
+            <li>DXY inverse relationship — when it breaks down and why</li>
+            <li>Gold as monetary asset vs. commodity</li>
+            <li>Gold/silver ratio and gold/oil ratio as regime indicators</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> World Gold Council · Incrementum "In Gold We Trust" annual report</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-gold">Gold</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">De-dollarization & Central Bank Gold Buying</div>
+          <ul class="module-items">
+            <li>BRICS gold accumulation — data and motivations</li>
+            <li>Sanctions as a driver of reserve diversification</li>
+            <li>Shanghai Gold Exchange vs. COMEX</li>
+            <li>The multi-polar monetary system thesis</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> Luke Gromen FFTT · Zoltan Pozsar's writings on Bretton Woods III</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-fx">Forex</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Interest Rate Differentials & Carry Trades</div>
+          <ul class="module-items">
+            <li>Why currencies flow toward yield</li>
+            <li>Carry trade construction and sizing</li>
+            <li>Carry unwind mechanics — why they're violent</li>
+            <li>JPY carry — the world's largest carry trade</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> BIS Quarterly Review · <em>Currency Wars</em> — Rickards</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-fx">Forex</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Commodity Currencies — CAD, AUD, NOK</div>
+          <ul class="module-items">
+            <li>CAD/oil correlation — when it breaks and why</li>
+            <li>AUD as a China/copper proxy</li>
+            <li>NOK and European energy dynamics</li>
+            <li>Using commodity FX as a confirmation signal for energy trades</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> BIS · OECD commodity currency papers</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-risk">Sovereign Risk</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">EM Sovereign Risk — CDS, Credit Spreads & Currency</div>
+          <ul class="module-items">
+            <li>How to read sovereign CDS spreads</li>
+            <li>CDS → EM currency transmission</li>
+            <li>TRY, ZAR, BRL, MXN — case studies in sovereign stress</li>
+            <li>IMF programs and conditionality</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> IMF · <em>This Time Is Different</em> — Reinhart & Rogoff</div>
+        </div>
+
+      </div>
+
+      <div class="schedule-title">// Weekly Schedule — Phase II</div>
+      <div class="week-grid">
+        <div class="day-col"><div class="day-header">Mon</div><div class="day-tasks">
+          <div class="task-pill task-study">Energy module deep dive</div>
+          <div class="task-pill task-market">OPEC news scan + EIA preview</div>
+          <div class="task-pill task-trade">Energy futures session</div>
+        </div></div>
+        <div class="day-col"><div class="day-header">Tue</div><div class="day-tasks">
+          <div class="task-pill task-study">Gold / real rates module</div>
+          <div class="task-pill task-market">TIPS yields + DXY + gold correlation check</div>
+          <div class="task-pill task-trade">Trade + journal</div>
+        </div></div>
+        <div class="day-col"><div class="day-header">Wed</div><div class="day-tasks">
+          <div class="task-pill task-market">EIA inventory trade</div>
+          <div class="task-pill task-study">FX module</div>
+          <div class="task-pill task-read">Book reading</div>
+        </div></div>
+        <div class="day-col"><div class="day-header">Thu</div><div class="day-tasks">
+          <div class="task-pill task-study">Sovereign risk module</div>
+          <div class="task-pill task-market">EM FX + CDS scan</div>
+          <div class="task-pill task-trade">Trade session</div>
+        </div></div>
+        <div class="day-col"><div class="day-header">Fri</div><div class="day-tasks">
+          <div class="task-pill task-review">Cross-asset weekly review</div>
+          <div class="task-pill task-trade">Trade close</div>
+          <div class="task-pill task-study">COT report — gold + energy</div>
+        </div></div>
+        <div class="day-col weekend"><div class="day-header">Sat</div><div class="day-tasks">
+          <div class="task-pill task-read">Yergin / Rickards reading</div>
+          <div class="task-pill task-study">Write 1 full trade thesis</div>
+        </div></div>
+        <div class="day-col weekend"><div class="day-header">Sun</div><div class="day-tasks">
+          <div class="task-pill task-review">Week ahead — econ calendar</div>
+          <div class="task-pill task-study">WGC or IEA report review</div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- PHASE III -->
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-number">03</div>
+      <div class="phase-title-block">
+        <div class="phase-label">Phase III — Weeks 27–40</div>
+        <div class="phase-title">Thesis Construction & Execution</div>
+      </div>
+      <div class="phase-duration">
+        <div class="phase-weeks">14</div>
+        <div class="phase-weeks-label">Weeks</div>
+      </div>
+      <div class="phase-toggle">+</div>
+    </div>
+    <div class="phase-content">
+      <div class="modules-grid">
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-thesis">Thesis</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">The Macro Regime Call — Where Are We?</div>
+          <ul class="module-items">
+            <li>How to synthesize CB policy + cycle + inflation into one view</li>
+            <li>Identifying the "dominant narrative" the market is pricing</li>
+            <li>When narratives shift — spotting inflection points</li>
+            <li>Reflexivity (Soros framework) — market affects reality</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> <em>The Alchemy of Finance</em> — Soros · Druckenmiller interviews</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-thesis">Thesis</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Catalyst Identification & Event Risk</div>
+          <ul class="module-items">
+            <li>Building an economic calendar workflow</li>
+            <li>Distinguishing surprise vs. priced-in data</li>
+            <li>Geopolitical event calendars — elections, OPEC meetings, summits</li>
+            <li>Options market as a catalyst probability tool (implied vol)</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> CME FedWatch · Options on futures — CME education</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-thesis">Thesis</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Instrument Selection — Best Expression of a View</div>
+          <ul class="module-items">
+            <li>Why the instrument matters as much as the thesis</li>
+            <li>Options vs. futures vs. spot for macro views</li>
+            <li>Cross-market expressions — gold vs. gold miners, oil vs. CAD</li>
+            <li>Convexity — finding asymmetric payoffs</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> <em>Inside the House of Money</em> — Drobny interviews</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-thesis">Thesis</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Positioning Analysis — COT & Flows</div>
+          <ul class="module-items">
+            <li>Reading CFTC Commitment of Traders reports weekly</li>
+            <li>Speculative net positioning as a contrarian indicator</li>
+            <li>When crowded trades unwind — mechanics and signals</li>
+            <li>Gold, oil, and FX COT positioning patterns</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> CFTC.gov COT reports (free, every Friday)</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-risk">Risk</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Sizing for Macro — Staying Power & Kelly</div>
+          <ul class="module-items">
+            <li>Why macro trades take months — sizing accordingly</li>
+            <li>Modified Kelly criterion for high-conviction low-frequency trades</li>
+            <li>Scaling in vs. all-in entry</li>
+            <li>When to add vs. when to cut a losing macro position</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> Druckenmiller on sizing · <em>Market Wizards</em> — Schwager</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-thesis">Thesis</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Invalidation — Defining When You're Wrong</div>
+          <ul class="module-items">
+            <li>Setting pre-trade invalidation levels (not stop losses — thesis breaks)</li>
+            <li>The difference between noise and thesis invalidation</li>
+            <li>Using your philosophy training to steelman the opposing view</li>
+            <li>Keeping a trade journal with explicit invalidation conditions</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> <em>Principles</em> — Dalio · your own journal practice</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PHASE IV -->
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-number">04</div>
+      <div class="phase-title-block">
+        <div class="phase-label">Phase IV — Weeks 41–52</div>
+        <div class="phase-title">Live Macro Integration</div>
+      </div>
+      <div class="phase-duration">
+        <div class="phase-weeks">12</div>
+        <div class="phase-weeks-label">Weeks</div>
+      </div>
+      <div class="phase-toggle">+</div>
+    </div>
+    <div class="phase-content">
+      <div class="modules-grid">
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-thesis">Execution</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Write One Full Macro Thesis Per Week</div>
+          <ul class="module-items">
+            <li>Regime call → catalyst → instrument → sizing → invalidation</li>
+            <li>Archive and review 4 weeks later — were you right? Why?</li>
+            <li>Track your thesis hit rate and PnL correlation</li>
+            <li>Identify which market (energy/gold/FX) you have most edge in</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> Your own journal — this is the most important practice</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-geo">Geopolitics</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Geopolitical Intelligence → Trade Ideas Pipeline</div>
+          <ul class="module-items">
+            <li>Building a systematic geopolitical monitoring process</li>
+            <li>Turning geospatial / sovereign risk analysis into price targets</li>
+            <li>Conflict / sanctions → energy supply disruption modeling</li>
+            <li>Election outcomes → FX/commodity playbooks</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> Stratfor · Eurasia Group · your own intelligence background</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-fx">Forex</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">CNY/CNH — The Geopolitical Currency</div>
+          <ul class="module-items">
+            <li>PBOC intervention mechanics and fixing rate</li>
+            <li>Offshore (CNH) vs. onshore (CNY) spread as stress indicator</li>
+            <li>China slowdown → commodities → EM FX transmission</li>
+            <li>Yuan internationalization and de-dollarization timeline</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> PBOC statements · Michael Pettis on China macro</div>
+        </div>
+
+        <div class="module">
+          <div class="module-header">
+            <span class="module-tag tag-risk">Sovereign Risk</span>
+            <div class="module-check" onclick="toggleCheck(this)"></div>
+          </div>
+          <div class="module-title">Sovereign Risk Quantification</div>
+          <ul class="module-items">
+            <li>Building a country risk scorecard (fiscal, political, external)</li>
+            <li>Debt/GDP thresholds and sovereign stress indicators</li>
+            <li>Predicting EM blowups before the market — your edge</li>
+            <li>Case studies: Turkey 2018, Argentina, Sri Lanka 2022</li>
+          </ul>
+          <div class="module-resource"><strong>Resource:</strong> IMF WEO · <em>This Time Is Different</em> — Reinhart & Rogoff</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end phases -->
+
+  <!-- Thesis Framework -->
+  <div class="section-label">Trade Construction</div>
+  <div class="section-title">The Macro Thesis Framework</div>
+  <div class="thesis-steps">
+    <div class="thesis-step" data-n="1">
+      <div class="thesis-step-title">01 — Regime Call</div>
+      <div class="thesis-step-desc">What phase of the cycle are we in? What is the dominant narrative the market is currently pricing? Late-cycle stagflation? Early-cycle reflation? Identify this first.</div>
+    </div>
+    <div class="thesis-step" data-n="2">
+      <div class="thesis-step-title">02 — Catalyst</div>
+      <div class="thesis-step-desc">What specific, dated event will force the market to reprice? Be precise: "NFP below 100k" not "bad jobs data." No catalyst = no trade, only a view.</div>
+    </div>
+    <div class="thesis-step" data-n="3">
+      <div class="thesis-step-title">03 — Instrument</div>
+      <div class="thesis-step-desc">Why is THIS the best expression? Why not a different instrument or market? Could you express the same view with more convexity or less carry cost?</div>
+    </div>
+    <div class="thesis-step" data-n="4">
+      <div class="thesis-step-title">04 — Positioning</div>
+      <div class="thesis-step-desc">What does the COT say? Are speculators crowded? Is this consensus or contrarian? Early, on-time, or late to the trade? Timing within the thesis.</div>
+    </div>
+    <div class="thesis-step" data-n="5">
+      <div class="thesis-step-title">05 — Invalidation</div>
+      <div class="thesis-step-desc">What single data point or event would prove the thesis wrong? Define it BEFORE entry. This is where your philosophy training is your edge — steelman the opposition.</div>
+    </div>
+    <div class="thesis-step" data-n="6">
+      <div class="thesis-step-title">06 — Sizing</div>
+      <div class="thesis-step-desc">Risk a fixed % of capital. Macro trades take months. Size for conviction AND staying power — being right but forced out early is still a loss.</div>
+    </div>
+  </div>
+
+  <!-- Key indicators to track daily -->
+  <div class="section-label">Daily Monitoring</div>
+  <div class="section-title">Key Indicators to Track Every Day</div>
+  <div class="indicators">
+    <div class="indicator">
+      <div class="indicator-name">10Y TIPS Yield</div>
+      <div class="indicator-desc">Real 10-year interest rate (FRED: DFII10)</div>
+      <div class="indicator-why">Primary driver of gold. Falling = gold up.</div>
+    </div>
+    <div class="indicator">
+      <div class="indicator-name">DXY</div>
+      <div class="indicator-desc">Dollar index — EUR/USD weighted</div>
+      <div class="indicator-why">Master variable for commodities and EM risk.</div>
+    </div>
+    <div class="indicator">
+      <div class="indicator-name">2s10s Spread</div>
+      <div class="indicator-desc">2Y Treasury yield minus 10Y yield</div>
+      <div class="indicator-why">Recession signal. Curve shape tells you regime.</div>
+    </div>
+    <div class="indicator">
+      <div class="indicator-name">WTI/Brent Spread</div>
+      <div class="indicator-desc">Difference between US and global oil benchmark</div>
+      <div class="indicator-why">Signals logistics / geopolitical oil stress.</div>
+    </div>
+    <div class="indicator">
+      <div class="indicator-name">5Y5Y Breakeven</div>
+      <div class="indicator-desc">Market's 5yr forward inflation expectation</div>
+      <div class="indicator-why">How the market thinks the Fed is doing its job.</div>
+    </div>
+    <div class="indicator">
+      <div class="indicator-name">COT Net Spec</div>
+      <div class="indicator-desc">CFTC positioning in gold, oil, major FX</div>
+      <div class="indicator-why">Contrarian indicator — extremes precede reversals.</div>
+    </div>
+    <div class="indicator">
+      <div class="indicator-name">EIA Crude Inventories</div>
+      <div class="indicator-desc">Weekly Wed 10:30am ET</div>
+      <div class="indicator-why">Most tradeable weekly energy data point.</div>
+    </div>
+    <div class="indicator">
+      <div class="indicator-name">VIX</div>
+      <div class="indicator-desc">Implied volatility of S&P 500</div>
+      <div class="indicator-why">Risk-on/off regime indicator. Spikes → EM selloff.</div>
+    </div>
+    <div class="indicator">
+      <div class="indicator-name">USD/JPY</div>
+      <div class="indicator-desc">Dollar vs. yen — carry trade proxy</div>
+      <div class="indicator-why">Carry unwind signal. Rising yen = risk-off globally.</div>
+    </div>
+    <div class="indicator">
+      <div class="indicator-name">EM CDS Spreads</div>
+      <div class="indicator-desc">Sovereign credit default swap spreads</div>
+      <div class="indicator-why">Leading indicator for EM currency blowups.</div>
+    </div>
+  </div>
+
+  <!-- Essential Reading List -->
+  <div class="section-label">Curriculum Library</div>
+  <div class="section-title">Essential Reading — In Order</div>
+  <div class="reading-list">
+    <div class="book-item">
+      <div class="book-rank">01</div>
+      <div class="book-info">
+        <div class="book-title">How the Economic Machine Works</div>
+        <div class="book-author">Ray Dalio — Free on YouTube / Bridgewater</div>
+        <div class="book-why">Start here. The most efficient macro mental model ever produced. Watch first, read transcript second.</div>
+      </div>
+    </div>
+    <div class="book-item">
+      <div class="book-rank">02</div>
+      <div class="book-info">
+        <div class="book-title">Principles for Navigating Big Debt Crises</div>
+        <div class="book-author">Ray Dalio — Free PDF at Bridgewater</div>
+        <div class="book-why">Template for understanding sovereign debt cycles and currency crises. Essential for sovereign risk.</div>
+      </div>
+    </div>
+    <div class="book-item">
+      <div class="book-rank">03</div>
+      <div class="book-info">
+        <div class="book-title">The Prize</div>
+        <div class="book-author">Daniel Yergin</div>
+        <div class="book-why">The history of oil is the history of geopolitics. Non-negotiable for energy traders.</div>
+      </div>
+    </div>
+    <div class="book-item">
+      <div class="book-rank">04</div>
+      <div class="book-info">
+        <div class="book-title">The Alchemy of Finance</div>
+        <div class="book-author">George Soros</div>
+        <div class="book-why">Reflexivity framework — how market prices feed back into reality. Your philosophy background makes this click.</div>
+      </div>
+    </div>
+    <div class="book-item">
+      <div class="book-rank">05</div>
+      <div class="book-info">
+        <div class="book-title">Inside the House of Money</div>
+        <div class="book-author">Steven Drobny</div>
+        <div class="book-why">Interviews with top global macro traders on how they actually think and construct trades.</div>
+      </div>
+    </div>
+    <div class="book-item">
+      <div class="book-rank">06</div>
+      <div class="book-info">
+        <div class="book-title">Currency Wars</div>
+        <div class="book-author">James Rickards</div>
+        <div class="book-why">FX as geopolitical warfare. Connects your sovereign risk background directly to forex.</div>
+      </div>
+    </div>
+    <div class="book-item">
+      <div class="book-rank">07</div>
+      <div class="book-info">
+        <div class="book-title">When Money Dies</div>
+        <div class="book-author">Adam Fergusson</div>
+        <div class="book-why">Weimar hyperinflation from the inside. Essential for understanding currency collapse and gold's role.</div>
+      </div>
+    </div>
+    <div class="book-item">
+      <div class="book-rank">08</div>
+      <div class="book-info">
+        <div class="book-title">This Time Is Different</div>
+        <div class="book-author">Reinhart & Rogoff</div>
+        <div class="book-why">800 years of sovereign debt crises. The quantitative foundation for sovereign risk analysis.</div>
+      </div>
+    </div>
+    <div class="book-item">
+      <div class="book-rank">09</div>
+      <div class="book-info">
+        <div class="book-title">The New Map</div>
+        <div class="book-author">Daniel Yergin</div>
+        <div class="book-why">Current geopolitics of energy — US shale, Russia, China, renewables. This is your edge in the modern market.</div>
+      </div>
+    </div>
+    <div class="book-item">
+      <div class="book-rank">10</div>
+      <div class="book-info">
+        <div class="book-title">Market Wizards</div>
+        <div class="book-author">Jack Schwager</div>
+        <div class="book-why">Read the macro traders specifically — Bruce Kovner, Paul Tudor Jones. Mindset and process.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end container -->
+
+<footer>
+  <div class="logo">MACRO ROADMAP</div>
+  <div>Built for energy · gold · forex · geopolitical risk</div>
+  <div id="footer-date"></div>
+</footer>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toUTCString().slice(17, 25) + ' UTC';
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Date
+  document.getElementById('footer-date').textContent = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+  // Toggle phases
+  function togglePhase(header) {
+    const content = header.nextElementSibling;
+    const toggle = header.querySelector('.phase-toggle');
+    const isOpen = content.classList.contains('open');
+    content.classList.toggle('open');
+    header.classList.toggle('active');
+    toggle.textContent = isOpen ? '+' : '−';
+  }
+
+  // Check modules + progress
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    updateProgress();
+    saveState();
+  }
+
+  function updateProgress() {
+    const all = document.querySelectorAll('.module-check');
+    const done = document.querySelectorAll('.module-check.checked');
+    const pct = Math.round((done.length / all.length) * 100);
+    document.getElementById('pct').textContent = pct;
+    document.getElementById('done').textContent = done.length;
+    document.getElementById('total').textContent = all.length;
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  function saveState() {
+    const checks = document.querySelectorAll('.module-check');
+    const state = Array.from(checks).map(c => c.classList.contains('checked'));
+    localStorage.setItem('macroRoadmapState', JSON.stringify(state));
+  }
+
+  function loadState() {
+    const saved = localStorage.getItem('macroRoadmapState');
+    if (!saved) return;
+    const state = JSON.parse(saved);
+    const checks = document.querySelectorAll('.module-check');
+    checks.forEach((c, i) => {
+      if (state[i]) c.classList.add('checked');
+    });
+    updateProgress();
+  }
+
+  // Init
+  loadState();
+  updateProgress();
+
+  // Animate progress bar on load
+  setTimeout(() => {
+    const fill = document.getElementById('progressFill');
+    const pct = parseInt(document.getElementById('pct').textContent);
+    fill.style.width = pct + '%';
+  }, 300);
+</script>
+</body>
+</html>
